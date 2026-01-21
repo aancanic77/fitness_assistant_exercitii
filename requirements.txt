@@ -1,0 +1,10 @@
+torch
+sentence-transformers
+requests
+openai
+python-dotenv
+httpx
+pydantic
+uvicorn
+fastapi
+deepeval
