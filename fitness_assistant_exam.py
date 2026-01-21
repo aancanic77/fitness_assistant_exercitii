@@ -13,7 +13,7 @@ INSTRUCTIUNI:
 
 import os
 import requests
-import openai
+from groq import Groq
 from sentence_transformers import SentenceTransformer, util
 from dotenv import load_dotenv
 
@@ -42,9 +42,8 @@ class FitnessAssistantExam:
 
     def __init__(self):
         # BUG:
-        # - Lipsa validare pentru cheile API (OPENAI / API_NINJAS)
-        openai.api_key = os.getenv("OPENAI_API_KEY")
-        self.client = openai
+        # - Lipsa validare pentru cheile API (GROQ / API_NINJAS)
+        self.client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
         self.embedder = get_embedder()
 
@@ -142,12 +141,23 @@ class FitnessAssistantExam:
             }
         ]
 
-        resp = self.client.chat.completions.create(
-            model="gpt-4o-mini",
+        completion = self.client.chat.completions.create(
+            model="openai/gpt-oss-120b",
             messages=messages,
-            temperature=0.3
+            temperature=0.2,
+            max_completion_tokens=8192,
+            top_p=1,
+            reasoning_effort="medium",
+            stream=True,
+            stop=None
         )
-        return resp.choices[0].message.content
+
+        response = ""
+
+        for chunk in completion:
+            response += chunk.choices[0].delta.content or ""
+
+        return response
 
     # ======================
     # PIPELINE

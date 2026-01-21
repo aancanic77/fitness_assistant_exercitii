@@ -1,7 +1,7 @@
 torch
 sentence-transformers
 requests
-openai
+groq
 python-dotenv
 httpx
 pydantic
