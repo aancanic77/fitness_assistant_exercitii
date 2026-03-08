@@ -42,4 +42,5 @@ __pycache__/
 *.index
 temp_files/
 *.venv/
+*venv/
 *.deepeval/
