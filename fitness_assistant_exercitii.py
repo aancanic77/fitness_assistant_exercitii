@@ -159,7 +159,7 @@ class FitnessAssistant:
     def _chunk_text(self, text: str) -> list[str]:
         """Imparte textul in bucati cu RecursiveCharacterTextSplitter."""
         splitter = RecursiveCharacterTextSplitter(
-            # BUG 5: chunk_size este prea mic. Valoarea corecta este 300.
+            # BUG 5: chunk_size este prea mic.
             chunk_size=30,
             chunk_overlap=20,
         )
@@ -182,7 +182,7 @@ class FitnessAssistant:
         embeddings = self._embed_texts(chunks).astype("float32")
         faiss.normalize_L2(embeddings)
 
-        # BUG 7: Dimensiunea indexului este hardcodata la 1. Trebuie sa folosesti dimensiunea reala a embeddings.
+        # BUG 7: Dimensiunea indexului este hardcodata la 1. Trebuie sa folosesti dimensiunea reala a embeddings (embeddings.shape[1]).
         index = faiss.IndexFlatIP(1)
         index.add(embeddings)
         faiss.write_index(index, FAISS_INDEX_PATH)
