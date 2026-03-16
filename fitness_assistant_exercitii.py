@@ -9,7 +9,9 @@ import tensorflow as tf
 from langchain_community.document_loaders import WebBaseLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 # BUG 1: Importul este gresit. Aplicatia foloseste Groq, nu OpenAI. Corecteaza importul.
-from openai import OpenAI
+#from openai import OpenAI
+from groq import Groq
+
 import faiss
 
 load_dotenv()
@@ -36,8 +38,9 @@ class FitnessAssistant:
 
         # BUG 2: Clasa clientului este gresita. Trebuie sa folosesti clientul Groq, nu OpenAI.
         self.client = OpenAI(
-            api_key=self.groq_api_key,
-            base_url=os.environ.get("GROQ_BASE_URL"))
+    api_key=self.groq_api_key,
+    base_url=os.environ.get("GROQ_BASE_URL"))
+
 
         os.makedirs(DATA_DIR, exist_ok=True)
         self.embedder = None
@@ -96,8 +99,9 @@ class FitnessAssistant:
 
         if all_chunks:
             # BUG 3: Modul de deschidere a fisierului este gresit. Nu poti scrie intr-un fisier deschis cu "r".
-            with open(CHUNKS_JSON_PATH, "r", encoding="utf-8") as f:
-                json.dump(all_chunks, f, ensure_ascii=False)
+            with open(CHUNKS_JSON_PATH, "w", encoding="utf-8") as f:
+    json.dump(all_chunks, f, ensure_ascii=False, indent=2)
+
 
         return all_chunks
 
@@ -125,12 +129,12 @@ class FitnessAssistant:
             },
         ]
 
-        try:
-            response = self.client.chat.completions.create(
-                messages=messages,
-                # BUG 4: Numele modelului este gresit. Groq foloseste modele precum "openai/gpt-oss-20b".
-                model="llama3-8b-8192",
-            )
+try:
+    response = self.client.chat.completions.create(
+        messages=messages,
+        model="openai/gpt-oss-20b",
+    )
+
             return response.choices[0].message.content
         except Exception:
             return (
@@ -237,7 +241,7 @@ class FitnessAssistant:
 
         # BUG 8: Lipseste normalizarea vectorului de query inainte de cautarea in indexul FAISS.
         # Adauga apelul faiss.normalize_L2(query_embedding) aici.
-
+faiss.normalize_L2(query_embedding)
         k = min(k, len(chunks))
         if k == 0:
             return []
@@ -258,7 +262,7 @@ class FitnessAssistant:
     def assistant_response(self, user_message: str) -> str:
         """Directioneaza mesajul utilizatorului catre calea potrivita."""
         # BUG 10: Conditia este inversa. Mesajul gol trebuie sa returneze imediat un raspuns de eroare.
-        if user_message:
+        if not user_message:
             return "Te rog scrie un mesaj despre antrenamentul sau obiectivele tale."
 
         if not self.is_relevant(user_message):
